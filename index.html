@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+    <title>电磁弹射 · 福建舰储能模拟 · 动态演示</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0b1a2e 0%, #1a2f44 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 16px;
+        }
+        .card {
+            max-width: 1060px;
+            width: 100%;
+            background: rgba(12, 28, 48, 0.85);
+            backdrop-filter: blur(6px);
+            border-radius: 48px;
+            padding: 24px 28px 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7), 0 0 0 1px rgba(255, 215, 0, 0.12);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+        }
+        h1 {
+            margin: 0 0 4px 0;
+            font-weight: 500;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            color: #f6e9b2;
+            text-shadow: 0 0 8px #f0b34b55;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .subhead {
+            display: flex;
+            justify-content: space-between;
+            color: #aac7e0;
+            border-bottom: 1px solid #3a5a7a;
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .subhead span {
+            background: #1d3853;
+            padding: 4px 18px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            border: 1px solid #3b6b8f;
+        }
+        .formula-badge {
+            background: #1d3853;
+            padding: 2px 18px;
+            border-radius: 30px;
+            border: 1px solid #4a7a9a;
+            font-family: 'Courier New', monospace;
+            color: #d4eaff;
+            font-size: 0.9rem;
+        }
+        .canvas-wrapper {
+            background: #0b1a28;
+            border-radius: 32px;
+            padding: 10px;
+            box-shadow: inset 0 0 20px #00000077;
+            margin-bottom: 18px;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 900 / 320;
+            background: #0d1f30;
+            border-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+        }
+        .control-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px 25px;
+            background: #112b40;
+            border-radius: 60px;
+            padding: 12px 24px;
+            margin: 10px 0 16px 0;
+            border: 1px solid #3e6d8f;
+        }
+        .switch-group {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .switch-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #d6e8fa;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+        .switch-item input {
+            width: 48px;
+            height: 28px;
+            appearance: none;
+            background: #2f4b66;
+            border-radius: 40px;
+            position: relative;
+            cursor: pointer;
+            border: 1px solid #6090b0;
+            transition: 0.2s;
+            box-shadow: inset 0 2px 4px #00000066;
+        }
+        .switch-item input::before {
+            content: "";
+            width: 22px;
+            height: 22px;
+            background: #c0d9f0;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: 0.25s;
+            box-shadow: 0 2px 4px black;
+        }
+        .switch-item input:checked {
+            background: #3b8c6e;
+            border-color: #7bc9a5;
+        }
+        .switch-item input:checked::before {
+            left: 22px;
+            background: #e5ffd0;
+        }
+        .switch-item .label {
+            min-width: 24px;
+        }
+        .reset-btn {
+            background: #2f577a;
+            border: none;
+            color: white;
+            font-size: 1.0rem;
+            padding: 6px 26px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #102433;
+            transition: 0.08s linear;
+            border: 1px solid #619ac0;
+        }
+        .reset-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #102433;
+        }
+        .data-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px 20px;
+            background: #0d2438;
+            border-radius: 40px;
+            padding: 12px 24px;
+            border: 1px solid #2b5a7a;
+            color: #c7def5;
+        }
+        .data-item {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .data-item .tag {
+            opacity: 0.7;
+            font-weight: 300;
+            font-size: 0.9rem;
+        }
+        .data-item .value {
+            font-weight: 600;
+            font-size: 1.3rem;
+            min-width: 70px;
+            color: #f6e3b0;
+            font-variant-numeric: tabular-nums;
+        }
+        .data-item .unit {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-left: 2px;
+        }
+        .formula-box {
+            margin-top: 14px;
+            background: #0a1d30;
+            border-radius: 30px;
+            padding: 8px 18px;
+            border: 1px solid #2d5a7a;
+            text-align: center;
+            color: #b8d6f0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+        }
+        .footnote {
+            margin-top: 12px;
+            color: #6f94b0;
+            font-size: 0.8rem;
+            text-align: center;
+            border-top: 1px solid #1f405a;
+            padding-top: 12px;
+        }
+        @media (max-width: 700px) {
+            .card { padding: 16px; }
+            .control-panel { flex-direction: column; align-items: stretch; }
+            .switch-group { justify-content: center; }
+            .data-panel { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>⚡ 电磁弹射 · 储能模拟</h1>
+    <div class="subhead">
+        <span>🔹 福建舰 · 双开关动态</span>
+        <span class="formula-badge">a = (F − (B²l²/R)v) / (m + C B²l²)</span>
+    </div>
+
+    <div class="canvas-wrapper">
+        <canvas id="simCanvas" width="900" height="320"></canvas>
+    </div>
+
+    <div class="control-panel">
+        <div class="switch-group">
+            <div class="switch-item">
+                <span class="label">S₁</span>
+                <input type="checkbox" id="switchS1" checked>
+                <span style="font-size:0.9rem; opacity:0.8;">(R)</span>
+            </div>
+            <div class="switch-item">
+                <span class="label">S₂</span>
+                <input type="checkbox" id="switchS2" checked>
+                <span style="font-size:0.9rem; opacity:0.8;">(C)</span>
+            </div>
+        </div>
+        <button class="reset-btn" id="resetBtn">⟳ 重新启动</button>
+    </div>
+
+    <div class="data-panel">
+        <div class="data-item"><span class="tag">⚡ 速度</span><span class="value" id="speedDisplay">0.00</span><span class="unit">m/s</span></div>
+        <div class="data-item"><span class="tag">📈 加速度</span><span class="value" id="accelDisplay">0.00</span><span class="unit">m/s²</span></div>
+        <div class="data-item"><span class="tag">🔋 电容电压</span><span class="value" id="voltageDisplay">0.00</span><span class="unit">V</span></div>
+        <div class="data-item"><span class="tag">🧲 安培力</span><span class="value" id="forceDisplay">0.00</span><span class="unit">N</span></div>
+    </div>
+
+    <div class="formula-box" id="formulaDisplay">
+        ▶ 当前加速度公式: a = (F − (B²l²/R)·v) / (m + C·B²l²)  (S₁,S₂闭合)
+    </div>
+    <div class="footnote">
+        ⚙️ 恒力 F = 10 N · R = 2 Ω · C = 1 F · B = 1 T · l = 1 m · m = 1 kg
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 物理参数 ----------
+        const F = 10;
+        const R = 2;
+        const C = 1;
+        const B = 1;
+        const l = 1;
+        const m = 1;
+
+        // 状态变量
+        let v = 0;
+        let a = 0;
+        let uc = 0;
+
+        // DOM 元素
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const speedDisplay = document.getElementById('speedDisplay');
+        const accelDisplay = document.getElementById('accelDisplay');
+        const voltageDisplay = document.getElementById('voltageDisplay');
+        const forceDisplay = document.getElementById('forceDisplay');
+        const formulaDisplay = document.getElementById('formulaDisplay');
+
+        const switchS1 = document.getElementById('switchS1');
+        const switchS2 = document.getElementById('switchS2');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // 动画控制
+        let animationId = null;
+        let lastTimestamp = 0;
+        const DT = 0.006;
+
+        // ---------- 核心物理更新 (基于试题解析) ----------
+        function updatePhysics(dt) {
+            const s1 = switchS1.checked;
+            const s2 = switchS2.checked;
+
+            // 感应电动势 E = B l v
+            const E = B * l * v;
+
+            // 1. 电阻电流 (S1闭合)
+            let IR = 0;
+            if (s1) {
+                IR = E / R;
+            }
+
+            // 2. 电容电流 (S2闭合)  I_C = C * B * l * a
+            let IC = 0;
+            if (s2) {
+                IC = C * B * l * a;
+            }
+
+            // 总电流 (用于安培力)
+            const I_total = IR + IC;
+            const F_amp = B * I_total * l;
+
+            // ----- 加速度计算 (核心公式) -----
+            // a = ( F - (S1? B²l²v/R : 0) ) / ( m + (S2? C B²l² : 0) )
+            const term_v = (s1 ? (B * B * l * l / R) * v : 0);
+            const denominator = m + (s2 ? C * B * B * l * l : 0);
+
+            let new_a = 0;
+            if (denominator > 1e-12) {
+                new_a = (F - term_v) / denominator;
+            } else {
+                new_a = 0;
+            }
+
+            // 限幅
+            if (Math.abs(new_a) > 200) new_a = Math.sign(new_a) * 200;
+
+            // 速度更新 (显式欧拉)
+            let new_v = v + new_a * dt;
+            if (new_v < 0) {
+                new_v = 0;
+                new_a = 0;
+            }
+
+            // 更新电容电压 Uc = Blv
+            uc = B * l * new_v;
+
+            v = new_v;
+            a = new_a;
+
+            if (Math.abs(v) < 1e-9 && a < 0) {
+                v = 0;
+                a = 0;
+                uc = 0;
+            }
+            if (v > 60) v = 60;
+
+            // 更新公式显示
+            updateFormula(s1, s2);
+        }
+
+        // ---------- 更新公式显示 ----------
+        function updateFormula(s1, s2) {
+            let formula = '';
+            if (s1 && s2) {
+                formula = 'a = (F − (B²l²/R)·v) / (m + C·B²l²)';
+            } else if (s1 && !s2) {
+                formula = 'a = (F − (B²l²/R)·v) / m   (仅S₁闭合)';
+            } else if (!s1 && s2) {
+                formula = 'a = F / (m + C·B²l²) = 5 m/s²   (仅S₂闭合，匀加速)';
+            } else {
+                formula = 'a = F / m = 10 m/s²   (S₁,S₂均断开，匀加速)';
+            }
+            formulaDisplay.textContent = '▶ 当前加速度公式: ' + formula;
+        }
+
+        // ---------- 绘图 (基于试题示意图风格) ----------
+        function drawScene() {
+            ctx.clearRect(0, 0, 900, 320);
+
+            // 网格背景 (微弱)
+            ctx.strokeStyle = '#2f5070';
+            ctx.lineWidth = 0.5;
+            ctx.globalAlpha = 0.2;
+            for (let i = 0; i < 900; i += 40) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, 320);
+                ctx.stroke();
+            }
+            for (let i = 0; i < 320; i += 40) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(900, i);
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+
+            // 导轨 (平行金属导轨)
+            const railY1 = 180, railY2 = 260;
+            ctx.shadowColor = '#aaccff44';
+            ctx.shadowBlur = 10;
+            ctx.strokeStyle = '#b0c8e0';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(20, railY1);
+            ctx.lineTo(880, railY1);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(20, railY2);
+            ctx.lineTo(880, railY2);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // 磁场区域 (点阵 表示垂直纸面向外)
+            ctx.fillStyle = '#4a7a9a33';
+            for (let x = 50; x < 870; x += 28) {
+                for (let y = railY1 + 10; y < railY2 - 10; y += 20) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#6b9fc066';
+                    ctx.fill();
+                }
+            }
+
+            // 导体棒 (位置映射速度)
+            const minX = 70, maxX = 830;
+            const speedRatio = Math.min(v / 25, 1);
+            const barX = minX + (maxX - minX) * speedRatio;
+
+            // 棒体 (带有金属光泽)
+            ctx.shadowColor = '#f0d050';
+            ctx.shadowBlur = 28;
+            ctx.fillStyle = '#ffd966';
+            ctx.strokeStyle = '#f5b342';
+            ctx.lineWidth = 3;
+            const barW = 36, barH = 16;
+            ctx.fillRect(barX - barW/2, railY1 - 6, barW, barH);
+            ctx.strokeRect(barX - barW/2, railY1 - 6, barW, barH);
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#fce9b0';
+            ctx.fillRect(barX - 12, railY1 - 2, 8, 4);
+
+            // 垂直虚线 (切割磁感线示意)
+            ctx.strokeStyle = '#cfb87c';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 8]);
+            ctx.beginPath();
+            ctx.moveTo(barX, railY1);
+            ctx.lineTo(barX, railY2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 力箭头 (恒力F 和 安培力)
+            const arrowY = railY2 + 30;
+            // 恒力 F (向右)
+            ctx.fillStyle = '#75d0b0';
+            ctx.strokeStyle = '#b5efd0';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(barX, arrowY);
+            ctx.lineTo(barX + 50, arrowY);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(barX + 50, arrowY);
+            ctx.lineTo(barX + 40, arrowY - 6);
+            ctx.lineTo(barX + 40, arrowY + 6);
+            ctx.closePath();
+            ctx.fillStyle = '#75d0b0';
+            ctx.fill();
+            ctx.fillStyle = '#a0e0c0';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.fillText('F', barX + 60, arrowY + 5);
+
+            // 安培力 (向左)
+            const s1 = switchS1.checked;
+            const s2 = switchS2.checked;
+            const IR = s1 ? B*l*v/R : 0;
+            const IC = s2 ? C*B*l*a : 0;
+            const ampForce = B * (IR + IC) * l;
+            if (Math.abs(ampForce) > 0.02) {
+                ctx.fillStyle = '#e0855a';
+                ctx.strokeStyle = '#f0a070';
+                ctx.lineWidth = 2.5;
+                const ampLen = Math.min(40 + ampForce * 2, 80);
+                ctx.beginPath();
+                ctx.moveTo(barX, arrowY + 20);
+                ctx.lineTo(barX - ampLen, arrowY + 20);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(barX - ampLen, arrowY + 20);
+                ctx.lineTo(barX - ampLen + 10, arrowY + 14);
+                ctx.lineTo(barX - ampLen + 10, arrowY + 26);
+                ctx.closePath();
+                ctx.fillStyle = '#e0855a';
+                ctx.fill();
+                ctx.fillStyle = '#f0b090';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.fillText('Fₐ', barX - ampLen - 45, arrowY + 26);
+            }
+
+            // 电路示意符号 (R, C, 电压表)
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillStyle = '#d4eaff';
+            ctx.fillText('R = 2Ω', 780, 140);
+            ctx.fillText('C = 1F', 780, 170);
+            ctx.fillText('⏚', 820, 120);
+
+            // 显示开关状态
+            ctx.font = '14px sans-serif';
+            ctx.fillStyle = '#d4eaff';
+            ctx.fillText('S₁: ' + (s1 ? '闭合' : '断开'), 760, 50);
+            ctx.fillText('S₂: ' + (s2 ? '闭合' : '断开'), 760, 80);
+
+            // 电容电压显示
+            if (s2) {
+                ctx.fillStyle = '#b8d6f0';
+                ctx.font = 'bold 14px monospace';
+                ctx.fillText('Uc = ' + uc.toFixed(2) + ' V', 30, 50);
+            }
+
+            // 速度/加速度 显示在棒上方
+            ctx.fillStyle = '#faeec0';
+            ctx.font = 'bold 15px monospace';
+            ctx.shadowBlur = 16;
+            ctx.shadowColor = '#000000';
+            ctx.fillText('v = ' + v.toFixed(2) + ' m/s', barX - 45, railY1 - 18);
+            ctx.fillText('a = ' + a.toFixed(2) + ' m/s²', barX - 45, railY1 - 38);
+            ctx.shadowBlur = 0;
+        }
+
+        // ---------- 更新UI数据 ----------
+        function updateUI() {
+            speedDisplay.textContent = v.toFixed(2);
+            accelDisplay.textContent = a.toFixed(2);
+            voltageDisplay.textContent = uc.toFixed(2);
+            const s1 = switchS1.checked;
+            const s2 = switchS2.checked;
+            const IR = s1 ? B*l*v/R : 0;
+            const IC = s2 ? C*B*l*a : 0;
+            const ampForce = B * (IR + IC) * l;
+            forceDisplay.textContent = ampForce.toFixed(2);
+        }
+
+        // ---------- 重置实验 ----------
+        function resetExperiment() {
+            v = 0;
+            a = 0;
+            uc = 0;
+            lastTimestamp = 0;
+            drawScene();
+            updateUI();
+            // 更新公式
+            updateFormula(switchS1.checked, switchS2.checked);
+        }
+
+        // ---------- 动画循环 ----------
+        function loop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            let delta = (timestamp - lastTimestamp) / 1000;
+            if (delta > 0.03) delta = 0.03;
+            lastTimestamp = timestamp;
+
+            let steps = Math.ceil(delta / DT);
+            let dt_step = delta / steps;
+            for (let i = 0; i < steps; i++) {
+                updatePhysics(dt_step);
+            }
+
+            drawScene();
+            updateUI();
+            animationId = requestAnimationFrame(loop);
+        }
+
+        // ---------- 启动 ----------
+        function startSim() {
+            if (animationId) cancelAnimationFrame(animationId);
+            resetExperiment();
+            lastTimestamp = 0;
+            animationId = requestAnimationFrame(loop);
+        }
+
+        // ---------- 事件绑定 ----------
+        switchS1.addEventListener('change', () => {
+            resetExperiment();
+        });
+        switchS2.addEventListener('change', () => {
+            resetExperiment();
+        });
+        resetBtn.addEventListener('click', () => {
+            resetExperiment();
+        });
+
+        // 初始化公式
+        updateFormula(switchS1.checked, switchS2.checked);
+        startSim();
+
+        window.addEventListener('beforeunload', function() {
+            if (animationId) cancelAnimationFrame(animationId);
+        });
+
+    })();
+</script>
+</body>
+</html>
